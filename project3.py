@@ -11,11 +11,51 @@
 # the 'grin' package, isolated in a way that allows you to unit test them.
 
 import grin
+import sys
 
 
 def main() -> None:
-    pass
+    #code = [
+    #    'LET MESSAGE "Hello Boo!"',
+    #    'GOTO 10 IF A = 5',
+    #    'LET B fine',
+    #    "LET DE 2.3",
+    #    "PRINT MESSAGE",
+    #    'END'
+   # ]
+
+    variables = {}
+
+    while True:
+        line = sys.stdin.readline()
+        if line.strip() == ".":
+            break
+        parsed_line = list(grin.parse([line]))
+        for token in parsed_line[0]:
+            if token.text() == 'LET':
+                variables = let_function(parsed_line[0], variables)
+            elif token.text() == "PRINT":
+                var_to_print = parsed_line[0][1].text()
+                if var_to_print in variables:
+                    print(variables[var_to_print])
+
+
+def let_function(line, variables):
+    var = line[1].text()
+    value = line[2].text()
+    if value in variables:
+        value = variables[value]
+    else:
+        try:
+            value = float(value)
+            if value.is_integer():
+                value = int(value)
+        except ValueError:
+            value = str(value.strip('"'))
+    variables[var] = value
+    return variables
 
 
 if __name__ == '__main__':
     main()
+

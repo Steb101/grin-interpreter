@@ -38,6 +38,11 @@ def main() -> None:
                 var_to_print = parsed_line[0][1].text()
                 if var_to_print in variables:
                     print(variables[var_to_print])
+            elif token.text() == "INNUM":
+                variables = INNUM_function(parsed_line[0], variables)
+            elif token.text() == "INSTR":
+                variables = INSTR_function(parsed_line[0], variables)
+
 
 
 def let_function(line, variables):
@@ -52,6 +57,27 @@ def let_function(line, variables):
                 value = int(value)
         except ValueError:
             value = str(value.strip('"'))
+    variables[var] = value
+    return variables
+
+
+def INNUM_function(line, variables):
+    var = line[1].text()
+    while True:
+        value = input()
+        try:
+            value = float(value)
+            if value.is_integer():
+                value = int(value)
+            variables[var] = value
+            break
+        except ValueError:
+            print("Invalid input. Please enter a number.")
+    return variables
+
+def INSTR_function(line, variables):
+    var = line[1].text()
+    value = input()
     variables[var] = value
     return variables
 

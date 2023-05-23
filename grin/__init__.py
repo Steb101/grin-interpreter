@@ -18,6 +18,6 @@ from grin.lexing import *
 from grin.location import *
 from grin.parsing import *
 from grin.token import *
-from grin.Calulations import *
+from grin.Calculations import *
 from grin.Jumps import *
 from grin.Statements import *

@@ -15,43 +15,56 @@ import sys
 
 
 def main() -> None:
-    #code = [
-    #    'LET MESSAGE "Hello Boo!"',
-    #    'GOTO 10 IF A = 5',
-    #    'LET B fine',
-    #    "LET DE 2.3",
-    #    "PRINT MESSAGE",
-    #    'END'
-   # ]
-
     variables = {}
+    lines = []
+    labels = {}
 
+    line_number = 0
     while True:
         line = sys.stdin.readline()
         if line.strip() == ".":
             break
         parsed_line = list(grin.parse([line]))
-        for token in parsed_line[0]:
+
+        # Check for label at the end of the line
+        if parsed_line[0][-1].text().endswith(':'):
+            labels[parsed_line[0][-1].text().rstrip(':')] = line_number
+            parsed_line[0] = parsed_line[0][:-1]  # Remove the label from the line
+
+        lines.append(parsed_line[0])  # store for later execution
+        line_number += 1
+
+    line_number = 0
+    while line_number < len(lines):
+        parsed_line = lines[line_number]
+        token_iter = iter(parsed_line)
+
+        for token in token_iter:
             if token.text() == 'LET':
-                variables = let_function(parsed_line[0], variables)
+                variables = let_function(parsed_line, variables)
             elif token.text() == "PRINT":
-                var_to_print = parsed_line[0][1].text()
+                var_to_print = next(token_iter).text()
                 if var_to_print in variables:
                     print(variables[var_to_print])
+                else:
+                    print(var_to_print.strip('"'))
             elif token.text() == "INNUM":
-                variables = INNUM_function(parsed_line[0], variables)
+                variables = INNUM_function(parsed_line, variables)
             elif token.text() == "INSTR":
-                variables = INSTR_function(parsed_line[0], variables)
+                variables = INSTR_function(parsed_line, variables)
             elif token.text() == "ADD":
-                variables = ADD_function(parsed_line[0], variables)
+                variables = ADD_function(parsed_line, variables)
             elif token.text() == "SUB":
-                variables = SUB_function(parsed_line[0], variables)
+                variables = SUB_function(parsed_line, variables)
             elif token.text() == "MULT":
-                variables = MULT_function(parsed_line[0], variables)
+                variables = MULT_function(parsed_line, variables)
             elif token.text() == "DIV":
-                variables = DIV_function(parsed_line[0], variables)
+                variables = DIV_function(parsed_line, variables)
+            elif token.text() == "GOTO":
+                line_number, variables = GOTO_function(parsed_line, labels, line_number, variables)
+                break  # Break out of the token loop to start from the GOTO line
 
-
+        line_number += 1
 
 def let_function(line, variables):
     var = line[1].text()
@@ -72,7 +85,7 @@ def let_function(line, variables):
 def INNUM_function(line, variables):
     var = line[1].text()
     while True:
-        value = input()
+        value = input("Enter Number: ")
         try:
             value = float(value)
             if value.is_integer():
@@ -85,7 +98,7 @@ def INNUM_function(line, variables):
 
 def INSTR_function(line, variables):
     var = line[1].text()
-    value = input()
+    value = input("Enter String: ")
     variables[var] = value
     return variables
 
@@ -208,6 +221,26 @@ def DIV_function(line, variables):
         raise TypeError("Incompatible types for division.")
 
     return variables
+
+
+
+def GOTO_function(line, labels, line_number, variables):
+    label = line[1].text()
+
+    # Check for conditional GOTO
+    if label == "IF":
+        value1 = line[2].text()
+        op = line[3].text()
+        value2 = line[4].text()
+        label = line[5].text()
+
+        if not eval(f"{variables[value1]} {op} {variables[value2]}"):
+            return line_number, variables
+
+    if label in labels:
+        line_number = labels[label] - 1
+        return line_number, variables
+    return line_number, variables
 
 
 if __name__ == '__main__':

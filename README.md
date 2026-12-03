@@ -1,20 +1,22 @@
 # Grin Interpreter
 
-An interpreter for Grin, a small BASIC-like language: variables, arithmetic, input, labels, conditional jumps and subroutines.
+An interpreter for Grin, a small BASIC-like language: variables, typed arithmetic, string operations and console input.
 
 **Write-up and live demo:** https://steb.inc/projects/grin-interpreter
 
 ## About
 
-Grin is a line-oriented language in the spirit of early BASIC. This interpreter reads a program from standard input (ending with a single "."), resolves its labels, and executes it statement by statement with a program counter, a variable table and a return stack.
+Grin is a line-oriented language in the spirit of early BASIC. This interpreter reads a program from standard input (ending with a single "."), then executes it statement by statement against a variable table, reading any further input the program asks for.
 
-The lexer and parser were provided as a starting point. The interpreter itself is split into small modules for statements, arithmetic and jumps, each covered by its own unit tests.
+The lexer and parser were provided as a starting point. The interpreter is split into small modules for statements, arithmetic and jumps, each with its own unit tests.
+
+Status: GOTO, GOSUB and RETURN are written and unit-tested as functions, but the main loop does not yet apply the jump they return, so programs currently run top to bottom.
 
 ## Highlights
 
 - LET, PRINT, INNUM and INSTR for variables and I/O
 - ADD, SUB, MULT and DIV across integers, floats and strings
-- GOTO and GOSUB/RETURN with labels or relative line offsets, optionally conditional (IF x < y)
+- Strings concatenate with ADD and repeat with MULT; integers and floats mix as in the spec
 - Unit tests for each interpreter module (63 tests in the suite)
 
 ## Tech

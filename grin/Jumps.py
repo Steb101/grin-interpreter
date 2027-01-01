@@ -1,3 +1,31 @@
+import operator
+
+
+_COMPARISONS = {
+    '=': operator.eq,
+    '<>': operator.ne,
+    '<': operator.lt,
+    '<=': operator.le,
+    '>': operator.gt,
+    '>=': operator.ge,
+}
+
+
+def _operand(text, variables):
+    if text in variables:
+        return variables[text]
+    if text.startswith('"'):
+        return text.strip('"')
+    # A variable that was never assigned counts as zero
+    if text[0].isalpha():
+        return 0
+    return float(text)
+
+
+def _condition_holds(value1, op, value2, variables):
+    return _COMPARISONS[op](_operand(value1, variables), _operand(value2, variables))
+
+
 def GOTO_function(line, labels, line_number, variables):
     label = line[1].text()
 
@@ -8,7 +36,7 @@ def GOTO_function(line, labels, line_number, variables):
         value2 = line[4].text()
         label = line[5].text()
 
-        if not eval(f"{variables[value1]} {op} {variables[value2]}"):
+        if not _condition_holds(value1, op, value2, variables):
             return line_number, variables
 
     if label in labels:
@@ -31,7 +59,7 @@ def GOSUB_function(line_number, parsed_line, return_stack, labels, variables):
         value2 = next(token_iter).text()
         label = next(token_iter).text()
 
-        if not eval(f"{variables[value1]} {op} {variables[value2]}"):
+        if not _condition_holds(value1, op, value2, variables):
             skipped_gosub = True
         else:
             if label in labels:

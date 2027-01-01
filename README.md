@@ -10,14 +10,14 @@ Grin is a line-oriented language in the spirit of early BASIC. This interpreter 
 
 The lexer and parser were provided as a starting point. The interpreter is split into small modules for statements, arithmetic and jumps, each with its own unit tests.
 
-Status: GOTO, GOSUB and RETURN are written and unit-tested as functions, but the main loop does not yet apply the jump they return, so programs currently run top to bottom.
+Status: GOTO to a label, GOSUB, RETURN and END work. GOTO with a numeric target is not yet supported. `IF` conditions compare variables or literals using `=`, `<>`, `<`, `<=`, `>` or `>=`.
 
 ## Highlights
 
 - LET, PRINT, INNUM and INSTR for variables and I/O
 - ADD, SUB, MULT and DIV across integers, floats and strings
 - Strings concatenate with ADD and repeat with MULT; integers and floats mix as in the spec
-- Unit tests for each interpreter module (63 tests in the suite)
+- Unit tests for each interpreter module (69 tests in the suite)
 
 ## Tech
 

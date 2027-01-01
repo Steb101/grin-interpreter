@@ -19,7 +19,6 @@ def main() -> None:
     lines = []
     labels = {}
     return_stack = []
-    skipped_gosub = False
 
     line_number = 0
     while True:
@@ -28,12 +27,24 @@ def main() -> None:
             break
         parsed_line = list(grin.parse([line]))
 
-        if parsed_line[0][-1].text().endswith(':'):
-            labels[parsed_line[0][-1].text().rstrip(':')] = line_number
-            parsed_line[0] = parsed_line[0][:-1]
+        # A labeled line is "LABEL: STATEMENT"
+        if len(parsed_line[0]) > 1 and parsed_line[0][1].kind() == grin.GrinTokenKind.COLON:
+            labels[parsed_line[0][0].text()] = line_number
+            parsed_line[0] = parsed_line[0][2:]
 
-        lines.append(parsed_line[0])
+        statement = parsed_line[0]
+
+        # The parser yields "GOTO target IF a < b", but the jump functions
+        # expect the target after the condition
+        if len(statement) > 2 and statement[2].kind() == grin.GrinTokenKind.IF:
+            statement = [statement[0], *statement[2:], statement[1]]
+
+        lines.append(statement)
         line_number += 1
+
+    # GOSUB_function jumps to the index it is given, and the loop below then
+    # advances by one, so it needs the index just before each label
+    gosub_targets = {label: index - 1 for label, index in labels.items()}
 
     line_number = 0
     while line_number < len(lines):
@@ -41,10 +52,6 @@ def main() -> None:
         token_iter = iter(parsed_line)
 
         for token in token_iter:
-            if skipped_gosub:
-                if token.text() == "RETURN":
-                    skipped_gosub = False
-                continue
             if token.text() == 'LET':
                 variables = grin.let_function(parsed_line, variables)
             elif token.text() == "PRINT":
@@ -69,15 +76,14 @@ def main() -> None:
                 line_number, variables = grin.GOTO_function(parsed_line, labels, line_number, variables)
                 break
             elif token.text() == "GOSUB":
-                line_number, return_stack, skipped_gosub = grin.GOSUB_function(line_number, parsed_line, return_stack, labels, variables)
+                line_number, return_stack, _ = grin.GOSUB_function(line_number, parsed_line, return_stack, gosub_targets, variables)
                 continue
             elif token.text() == "RETURN":
-                if skipped_gosub:
-                    skipped_gosub = False
-                elif return_stack:
+                if return_stack:
                     line_number = grin.RETURN_function(return_stack)
-                    line_number += 1
                     break
+            elif token.text() == "END":
+                return
 
         line_number += 1
 
